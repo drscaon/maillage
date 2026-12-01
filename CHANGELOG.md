@@ -6,6 +6,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0b1] - 2026-12-01 (beta)
+
+### Added
+
+- `generate --simready`: refused, with the reason: NVIDIA's SimReady profiles are for rigid props, and a cloth is a deformable body.
+
 ## [0.6.0b1] - 2026-11-27 (beta)
 
 ### Documentation
