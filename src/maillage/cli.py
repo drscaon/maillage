@@ -92,6 +92,10 @@ def _cmd_list(_args) -> int:
 
 
 def _cmd_generate(args) -> int:
+    if args.simready:
+        raise SystemExit(
+            "--simready: SimReady's profiles are for rigid props; a Maillage cloth is a deformable body"
+        )
     off = set(ASPECTS) if args.nominal else set(args.no_vary)
     var = Variations(
         **{k: getattr(args, k) and k not in off for k in VARIATION_HELP},
@@ -251,6 +255,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--usdz",
         action="store_true",
         help="also write the pack's file as one .usdz package, with what it depends on and its engine layers",
+    )
+    g.add_argument(
+        "--simready",
+        action="store_true",
+        help="not available: SimReady's profiles are for rigid props, and a cloth is a deformable body",
     )
     for name, text in VARIATION_HELP.items():
         g.add_argument(
