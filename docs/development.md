@@ -15,11 +15,18 @@ The project follows **GitHub Flow**:
 3. Push the branch and open a pull request into `main`; CI runs on it.
 4. Merge when CI is green, then delete the branch.
 
-Releasing is a change like any other: on a `chore/release-X.Y.Z` branch, bump
-`version` in `pyproject.toml` and move the `Unreleased` entries of
-`CHANGELOG.md` under the new version; merge the pull request, then tag
-`vX.Y.Z` on `main` (or create the release on the GitHub web page with that new
-tag). The release workflow builds the packages and attaches them.
+Releases are made by the nightly release train, not by hand
+([releases.md](https://github.com/drscaon/primvaria/blob/main/docs/releases.md) in the
+primvaria repository). Every pull request adds its line under *Unreleased* in
+`CHANGELOG.md`, under Added, Changed, Removed, Deprecated, Fixed, Security or
+Documentation: the headings decide the next version. Each night `nightly.yml` makes a
+new minor beta (Added, Changed, Removed or Deprecated entries, at least 7 days after the
+last minor), raises the last number (only fixes or documentation, at least 1 day after the
+last release), makes a beta stable after 7 quiet days, or publishes a development build on
+the rolling `nightly` GitHub release. It does nothing when main has no new commit and no
+beta is due. A release runs the full checks first, then opens a pull request
+"Release X.Y.Z" that GitHub merges once its checks pass; `tag-release.yml` tags it and
+`release.yml` publishes it.
 
 A versioned `pre-push` hook refuses direct pushes to `main`. Enable it once per
 clone with `git config core.hooksPath .githooks` (emergency override:
@@ -52,7 +59,9 @@ GitHub Actions runs these workflows (`.github/workflows/`):
 | Workflow | When | What |
 |---|---|---|
 | `ci.yml` | every push to `main` and pull request (fast level); before a release and on **Run workflow** (full level) | `ruff check` and `ruff format --check`; `pytest` on Python 3.11–3.13 (Linux) and 3.12 (macOS, Windows) at the full level; a command-line smoke test; **the Blender drape test of every preset** with the `bpy` module (Python 3.13, Linux), reports kept as a run artifact; build the wheel and sdist, `twine check`, install the wheel in a clean environment. |
-| `release.yml` | a pushed tag `v*` | runs `ci.yml` at its full level, checks the tag matches the version in `pyproject.toml`, builds, then creates the GitHub release with the packages attached and the notes taken from `CHANGELOG.md`. Versions with `a`, `b` or `rc` are marked as pre-releases. |
+| `release.yml` | a pushed tag `v*` (pushed by `tag-release.yml`) | runs `ci.yml` at its full level, checks the tag matches the version in `pyproject.toml`, builds, then creates the GitHub release with the packages attached and the notes taken from `CHANGELOG.md`. Versions with `a`, `b` or `rc` are marked as pre-releases. |
+| `nightly.yml` | every night (01:13 in Paris) and on **Run workflow** | the release train's plan; then, for a release, `ci.yml` at its full level and the pull request "Release X.Y.Z"; or a development build on the rolling `nightly` release; nothing without a new commit |
+| `tag-release.yml` | a merged release pull request (a push to `main` changing `pyproject.toml`) | tags `vX.Y.Z` with `RELEASE_TOKEN`, which starts `release.yml` |
 | Dependabot | monthly | pull requests to update the GitHub Actions and the Python dependencies. |
 
 Ruff is pinned in CI so that a new ruff release cannot fail the build on
