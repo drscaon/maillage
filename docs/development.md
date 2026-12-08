@@ -62,7 +62,7 @@ GitHub Actions runs these workflows (`.github/workflows/`):
 |---|---|---|
 | `ci.yml` | every push to `main` and pull request (fast level); before a release and on **Run workflow** (full level) | `ruff check` and `ruff format --check`; `pytest` on Python 3.11–3.13 (Linux) and 3.12 (macOS, Windows) at the full level; a command-line smoke test; **the Blender drape test of every preset** with the `bpy` module (Python 3.13, Linux), reports kept as a run artifact; build the wheel and sdist, `twine check`, install the wheel in a clean environment. |
 | `release.yml` | a pushed tag `v*` (pushed by `tag-release.yml`) | runs `ci.yml` at its full level, checks the tag matches the version in `pyproject.toml`, builds, then creates the GitHub release with the packages attached and the notes taken from `CHANGELOG.md`. Versions with `a`, `b` or `rc` are marked as pre-releases. |
-| `nightly.yml` | the nights after Monday to Friday (01:13 in Paris, Tuesday to Saturday) and on **Run workflow** | the release train's plan; then, for a release, `ci.yml` at its full level and the pull request "Release X.Y.Z"; or a development build on the rolling `nightly` release; nothing without a new commit |
+| `nightly.yml` | the evenings of Monday to Friday (22:13 in Paris) and on **Run workflow** | the release train's plan; then, for a release, `ci.yml` at its full level and the pull request "Release X.Y.Z"; or a development build on the rolling `nightly` release; nothing without a new commit |
 | `tag-release.yml` | a merged release pull request (a push to `main` changing `pyproject.toml`) | tags `vX.Y.Z` with `RELEASE_TOKEN`, which starts `release.yml` |
 | Dependabot | monthly | pull requests to update the GitHub Actions and the Python dependencies. |
 
