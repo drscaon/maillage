@@ -6,6 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-08
+
+Stable release of 0.7.0b1, unchanged since its beta.
+
 ## [0.7.0b1] - 2026-12-01 (beta)
 
 ### Added
