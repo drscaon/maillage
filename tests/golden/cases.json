@@ -47,7 +47,8 @@
     "tea_towel",
     "--count",
     "3",
-    "--no-cut",
+    "--no-vary",
+    "cut",
     "--seed",
     "7"
    ]

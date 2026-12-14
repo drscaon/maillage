@@ -151,8 +151,7 @@ Each aspect has its own random stream: turning one off leaves the others
 unchanged (same shapes with plain colours, same colours with a perfect cut…).
 
 `--no-vary ASPECTS` keeps aspects nominal (comma-separated), `--nominal`
-keeps them all nominal, as in the other generators of the suite. The options
-`--no-size`, `--no-cut`… still work, and are deprecated.
+keeps them all nominal, as in the other generators of the suite.
 
 | Aspect (`--no-vary` / Python `Variations`) | On (default) | Off |
 |---|---|---|
