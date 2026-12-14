@@ -6,6 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Supported Pythons are the tested ones, 3.11 to 3.14: the release checks run on 3.14 on Linux, Windows and macOS, and the classifiers list 3.11 to 3.14. Python 3.15 waits for `usd-core` wheels.
+
 ### Removed
 
 - The per-aspect flags deprecated before 1.0: `--no-size`, `--no-cut`, `--no-corners`, `--no-color` and their `--size`… forms (now only `--no-vary ASPECTS` and `--nominal`).

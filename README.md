@@ -11,7 +11,7 @@
   <a href="https://github.com/drscaon/maillage/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/drscaon/maillage/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://pypi.org/project/maillage/"><img alt="PyPI" src="https://img.shields.io/pypi/v/maillage"></a>
   <a href="https://colab.research.google.com/github/drscaon/primvaria/blob/main/notebooks/try_maillage.ipynb"><img alt="Open in Colab" src="https://colab.research.google.com/assets/colab-badge.svg"></a>
-  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB">
+  <img alt="Python 3.11 to 3.14" src="https://img.shields.io/badge/python-3.11%20to%203.14-3776AB">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green">
   <a href="https://primvaria.com"><img alt="Part of Primvaria" src="https://img.shields.io/badge/suite-Primvaria-0f6e74"></a>
 </p>
@@ -83,7 +83,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[render]"        # add ",dev" for tests and linting
 ```
 
-Requires Python 3.11+ and `usd-core` 26.5+ (the OpenUSD bindings). For the Blender drape test, either put Blender on the
+Requires Python 3.11 to 3.14 (3.15 waits for `usd-core` wheels) and `usd-core` 26.5+ (the OpenUSD bindings). For the Blender drape test, either put Blender on the
 PATH, or install Blender as a Python module (`pip install -e ".[blender]"`,
 Python 3.13 only, as the `bpy` wheels exist for one Python version). Tested
 with Blender 5.2; Blender 4.2 or later should work.
