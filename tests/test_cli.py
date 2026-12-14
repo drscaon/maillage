@@ -28,7 +28,8 @@ def test_generate(tmp_path, capsys):
             "2",
             "--vertices",
             "200",
-            "--no-color",
+            "--no-vary",
+            "color",
             "--out",
             str(tmp_path),
         ]

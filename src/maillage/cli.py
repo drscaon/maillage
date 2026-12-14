@@ -3,7 +3,7 @@
 maillage list
 maillage generate --preset tea_towel [--count 12] [--seed 1] [--topology tri|grid] [--vertices 1500]
                   [--fabric linen] [--format 50x70,oval:140x200,round:150]
-                  [--no-size] [--no-cut] [--no-corners] [--no-color] [--out output]
+                  [--no-vary size,cut,corners,color,fabric | --nominal] [--out output]
 maillage preview output/tea_towel
 maillage drop-test output/tea_towel [--pieces 4] [--frames 120] [--render] [--gif]   (Blender)
 maillage sim-test output/tea_towel [--pieces 4] [--seconds 5]                       (MuJoCo, needs [sim])
@@ -98,7 +98,7 @@ def _cmd_generate(args) -> int:
         )
     off = set(ASPECTS) if args.nominal else set(args.no_vary)
     var = Variations(
-        **{k: getattr(args, k) and k not in off for k in VARIATION_HELP},
+        **{k: k not in off for k in VARIATION_HELP},
         fabric="fabric" not in off,  # a fabric given with --fabric is used whatever this says
     )
     scene = generate_scene(
@@ -261,14 +261,6 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="not available: SimReady's profiles are for rigid props, and a cloth is a deformable body",
     )
-    for name, text in VARIATION_HELP.items():
-        g.add_argument(
-            f"--{name}",
-            dest=name,
-            action=argparse.BooleanOptionalAction,
-            default=True,
-            help=f"{text}; deprecated, use --no-vary {name}",
-        )
     g.add_argument(
         "--no-vary",
         metavar="ASPECTS",

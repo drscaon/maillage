@@ -4,6 +4,8 @@ import csv
 import subprocess
 import sys
 
+import pytest
+
 BASE = ["generate", "--preset", "tea_towel", "--count", "2", "--seed", "4"]
 
 
@@ -17,8 +19,14 @@ def table(tmp_path, *extra):
         return list(csv.DictReader(f))
 
 
-def test_no_vary_is_the_old_option(tmp_path):
-    assert table(tmp_path, "--no-vary", "cut") == table(tmp_path, "--no-cut")
+@pytest.mark.parametrize("old", ["--no-cut", "--cut", "--no-color"])
+def test_the_options_removed_before_1_0_are_refused(tmp_path, old):
+    run = subprocess.run(
+        [sys.executable, "-m", "maillage", "generate", old, "--out", str(tmp_path)],
+        capture_output=True,
+        text=True,
+    )
+    assert run.returncode == 2 and "unrecognized arguments" in run.stderr
 
 
 def test_nominal_turns_every_aspect_off(tmp_path):
