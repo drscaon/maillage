@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0b1] - 2026-12-15 (beta)
+
 ### Documentation
 
 - Limits: drape not measured in Newton, whose cloth solvers do not converge it (a limit of the solvers, not of the file).
