@@ -4,6 +4,26 @@ The preset list, fabrics, formats, mesh options and how a piece is built.
 
 Part of the [Maillage](../README.md) documentation.
 
+## Options of `maillage generate`
+
+The same options, with the aspects and examples, are in `maillage generate --help`;
+`maillage list` shows the presets and fabrics.
+
+| Option | Default | Effect |
+|---|---|---|
+| `--preset` | `tea_towel` | piece type (table below) |
+| `--count N`, `--seed S` | 12, 1 | number of pieces, random seed; same options and seed give the same pieces |
+| `--topology` | `tri` | `tri`: near-equilateral triangles, any outline; `grid`: quads, rectangles only ([Mesh](#mesh)) |
+| `--vertices N` | 1500 | target vertices per piece: more gives a finer mesh and a slower simulation |
+| `--format FORMATS` | preset's formats | your sizes and shapes in cm, drawn by weight ([Formats](#formats)) |
+| `--fabric FABRIC` | preset's mix | one fabric for every piece, or a comma-separated list used in turn ([Fabrics](#fabrics)) |
+| `--out DIR` | `output` | output root folder: the pack is written in `DIR/<preset>` |
+| `--engines LIST` | `physx,omniphysics,newton` | engine layers written beside each file, comma-separated, or `none` ([OpenUSD](openusd.md)) |
+| `--usdz` | off | also write the pack's file as one `.usdz` package, with what it references and its engine layers |
+| `--simready` | | refused: SimReady's profiles are for rigid props, and a cloth is a deformable body |
+| `--no-vary ASPECTS` | | aspects that stay nominal, comma-separated, the others unchanged: `size`, `cut`, `corners`, `color`, `fabric` ([Variation](variation.md)) |
+| `--nominal` | | no aspect varies: the nominal piece |
+
 ## Presets
 
 | Category | Preset | Formats (cm) | Fabrics |

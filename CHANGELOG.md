@@ -6,6 +6,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Documentation
+
+- `maillage generate --help` explains every option (units, defaults, accepted values, the fabrics), each `--no-vary` aspect, and ends with examples and the link to the documentation. docs/usage.md gains the options table it lacked; a test keeps the page and the command line in step and checks that the examples parse.
+
 ## [0.8.0b1] - 2026-12-15 (beta)
 
 ### Documentation

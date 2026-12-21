@@ -17,6 +17,7 @@ import json
 import shutil
 import subprocess
 import sys
+import textwrap
 from pathlib import Path
 
 from primvaria_contract import usdz
@@ -38,6 +39,30 @@ VARIATION_HELP = {
 }
 # every aspect: those of VARIATION_HELP, and the fabric (a fixed one: --fabric)
 ASPECTS = (*VARIATION_HELP, "fabric")
+ASPECT_HELP = {**VARIATION_HELP, "fabric": "fabric drawn from the preset's mix (off: first fabric)"}
+GENERATE_EXAMPLES = (
+    ("maillage generate", "12 tea towels, the preset's formats, fabrics and colours"),
+    ("maillage generate --preset napkin --count 20 --seed 2", "20 napkins, another draw"),
+    ("maillage generate --preset tablecloth --format 140x180@2,round:150", "2/3 rectangles, 1/3 round"),
+    ("maillage generate --preset tea_towel --fabric linen --no-vary color", "linen only, first pattern"),
+    ("maillage generate --preset bath_towel --topology grid --vertices 400", "coarse quad meshes"),
+)
+
+
+def _generate_epilog() -> str:
+    width = max(len(a) for a in ASPECT_HELP)
+    aspects = "\n".join(
+        textwrap.fill(h, 96, initial_indent=f"  {a:<{width}}  ", subsequent_indent=" " * (width + 4))
+        for a, h in ASPECT_HELP.items()
+    )
+    examples = "\n".join(f"  {c}\n      {h}" for c, h in GENERATE_EXAMPLES)
+    return (
+        "aspects (--no-vary; each has its own random stream, so turning one off leaves the others):\n"
+        f"{aspects}\n\n"
+        "lists: 'maillage list' (presets with their formats, and fabrics)\n\n"
+        f"examples:\n{examples}\n\n"
+        "documentation: https://github.com/drscaon/maillage/blob/main/docs/usage.md"
+    )
 
 
 def _aspects(names):
@@ -216,10 +241,32 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("list", help="list presets and fabrics").set_defaults(func=_cmd_list)
 
-    g = sub.add_parser("generate", help="generate textile pieces and an OpenUSD scene")
-    g.add_argument("--preset", default="tea_towel", choices=sorted(PRESETS))
-    g.add_argument("--count", type=_positive_int, default=12, help="number of pieces (default: 12)")
-    g.add_argument("--seed", type=int, default=1, help="random seed (default: 1)")
+    g = sub.add_parser(
+        "generate",
+        help="generate textile pieces and an OpenUSD scene",
+        description="Generate pieces of one preset, their pack tables and an OpenUSD scene, in "
+        "<out>/<preset>.",
+        epilog=_generate_epilog(),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    g.add_argument(
+        "--preset",
+        default="tea_towel",
+        choices=sorted(PRESETS),
+        metavar="PRESET",
+        help="piece type (default: tea_towel); 'maillage list' shows each preset with its formats and "
+        "fabrics",
+    )
+    g.add_argument(
+        "--count", type=_positive_int, default=12, metavar="N", help="number of pieces (default: 12)"
+    )
+    g.add_argument(
+        "--seed",
+        type=int,
+        default=1,
+        metavar="S",
+        help="random seed: the same options and seed give the same pieces (default: 1)",
+    )
     g.add_argument(
         "--topology",
         choices=TOPOLOGIES,
@@ -227,12 +274,17 @@ def build_parser() -> argparse.ArgumentParser:
         help="tri: near-equilateral triangles, any outline (default); grid: quads, rectangles only",
     )
     g.add_argument(
-        "--vertices", type=_positive_int, default=1500, help="target vertices per piece (default: 1500)"
+        "--vertices",
+        type=_positive_int,
+        default=1500,
+        metavar="N",
+        help="target vertices per piece: more gives a finer mesh and a slower simulation (default: 1500)",
     )
     g.add_argument(
         "--format",
         default=None,
         type=_formats,
+        metavar="FORMATS",
         help="sizes and shapes in cm instead of the preset's, comma-separated, drawn by weight: "
         "50x70, oval:140x200, round:150; @W sets a weight (default 1), each piece drawing a format "
         "with probability weight / sum of weights: 140x180@2,round:150 gives 2/3 rectangles",
@@ -241,9 +293,16 @@ def build_parser() -> argparse.ArgumentParser:
         "--fabric",
         default=None,
         type=_fabrics,
-        help="fabric for all pieces, or a comma-separated list used in turn (default: preset's mix)",
+        metavar="FABRIC",
+        help="fabric of all pieces, or a comma-separated list used in turn (default: the preset's mix): "
+        + ", ".join(FABRICS),
     )
-    g.add_argument("--out", default="output", help="output root folder (default: output)")
+    g.add_argument(
+        "--out",
+        default="output",
+        metavar="DIR",
+        help="output root folder; the pack goes in DIR/<preset> (default: output)",
+    )
     g.add_argument(
         "--engines",
         type=engine_list,
@@ -266,7 +325,7 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="ASPECTS",
         type=_aspects(ASPECTS),
         default=(),
-        help="aspects that stay nominal, comma-separated: " + ",".join(ASPECTS),
+        help="aspects that stay nominal, comma-separated, the others unchanged (list below)",
     )
     g.add_argument("--nominal", action="store_true", help="no aspect varies: the nominal piece")
     g.set_defaults(func=_cmd_generate)
