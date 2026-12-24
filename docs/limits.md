@@ -12,9 +12,9 @@ Part of the [Maillage](../README.md) documentation.
 - **Drape not measured in Newton.** Newton reads every preset (mass as the
   pack, at rest after a drop), but its VBD cloth solver gives a napkin's
   Cusick drape coefficient anywhere from 0.27 to 0.63 with the iteration
-  count and time step alone, the cloth still moving after 5 s (0.44 in
-  MuJoCo); under XPBD the cloth stretches without bound. A limit of the
-  solvers, not of the file
+  count and time step alone, the cloth still moving after 5 s (0.49 in
+  MuJoCo 4.2, 0.44 in 4.1); under XPBD the cloth stretches without bound. A
+  limit of the solvers, not of the file
   ([Primvaria's Newton notes](https://github.com/drscaon/primvaria/blob/main/docs/trials/newton-cpu.md)).
 - **Stiffness not calibrated.** The engine-neutral stiffness values are
   estimates from published ranges, not measurements of these fabrics. The
