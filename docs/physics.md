@@ -142,7 +142,11 @@ The same scenario and checks as the [Blender drape test](#blender-drape-test),
 built from the OpenUSD file only: drape on a clamped pedestal (or hang from
 the pinned vertices), 5 s, then finite values, stretch, penetration, at rest;
 plus **mass** (the flex's mass is the file's) and **solver** (no MuJoCo
-warning). The drape coefficient is measured.
+warning). The drape coefficient is measured. A piece still moving at 5 s gets
+up to 5 s more, and must then stay below 10 cm/s for 0.5 s: a fold can snap
+late. The bed sheet of the CI lies still from 2.5 to 4.5 s, one of its folds
+snaps at 5 s, and it is at rest again at 6 s, with the same drape
+coefficient.
 
 MuJoCo settings, found with the test (MuJoCo 3.17; CI runs it on MuJoCo 4): the `discrete` integrator
 (the only one that integrates flex elasticity implicitly), a 0.5 ms time step
@@ -155,29 +159,31 @@ MuJoCo: self-collision, the stiffer hem (one stiffness per flex), wind.
 ### Fabric drape test
 
 ```bash
-maillage fabric-test                                  # every fabric, about 4 minutes on one CPU
-maillage fabric-test --fabric silk,cotton_plain,denim
+maillage fabric-test                           # every fabric, about 6 minutes on one CPU
+maillage fabric-test --fabric silk,linen,denim
 ```
 
 Do the fabrics drape differently, as real ones do? This drapes the same
 sample of each fabric in MuJoCo, a 30 cm disc on an 18 cm pedestal as in a
 Cusick drape tester, each in its own simulation, and measures its drape
-coefficient (1: the disc stays flat; 0: it hangs straight down). MuJoCo
-4.0.1, 300 vertices, 4 s:
+coefficient (1: the disc stays flat; 0: it hangs straight down). A disc falls
+into folds, and a small change of its mesh or of its angle moves them, so each
+fabric is draped four times, meshed and turned differently, and the mean is
+kept. MuJoCo 4.2.0, 300 vertices, 2.5 s:
 
-| Fabric | Bending length | Tensile stiffness | Drape coefficient |
-|---|---|---|---|
-| `polyester_knit` | 1.10 cm | 600 N/m | 0.51 |
-| `silk` | 1.19 cm | 300 N/m | 0.54 |
-| `microfiber` | 1.72 cm | 500 N/m | 0.57 |
-| `wool_knit` | 2.06 cm | 150 N/m | 0.61 |
-| `cotton_waffle` | 1.74 cm | 800 N/m | 0.61 |
-| `fleece` | 2.01 cm | 200 N/m | 0.62 |
-| `cotton_percale` | 1.46 cm | 1500 N/m | 0.62 |
-| `cotton_terry` | 2.08 cm | 600 N/m | 0.64 |
-| `cotton_plain` | 1.63 cm | 1500 N/m | 0.67 |
-| `linen` | 1.97 cm | 2500 N/m | 0.70 |
-| `denim` | 3.11 cm | 4000 N/m | 0.83 |
+| Fabric | Bending length | Tensile stiffness | Drape coefficient | Four drapes |
+|---|---|---|---|---|
+| `polyester_knit` | 1.10 cm | 600 N/m | 0.57 | 0.54–0.61 |
+| `microfiber` | 1.72 cm | 500 N/m | 0.60 | 0.58–0.61 |
+| `silk` | 1.19 cm | 300 N/m | 0.61 | 0.58–0.66 |
+| `cotton_waffle` | 1.74 cm | 800 N/m | 0.62 | 0.60–0.63 |
+| `wool_knit` | 2.06 cm | 150 N/m | 0.62 | 0.61–0.64 |
+| `fleece` | 2.01 cm | 200 N/m | 0.63 | 0.62–0.64 |
+| `cotton_terry` | 2.08 cm | 600 N/m | 0.65 | 0.65–0.66 |
+| `cotton_plain` | 1.63 cm | 1500 N/m | 0.68 | 0.66–0.70 |
+| `cotton_percale` | 1.46 cm | 1500 N/m | 0.68 | 0.66–0.72 |
+| `linen` | 1.97 cm | 2500 N/m | 0.72 | 0.70–0.74 |
+| `denim` | 3.11 cm | 4000 N/m | 0.83 | 0.81–0.85 |
 
 The bending length is Pierce's, (bending rigidity / weight per unit
 area)^(1/3): the length over which a fabric bends under its own weight. The
@@ -188,15 +194,21 @@ real fabrics, on bending length and shear stiffness
 ([Cusick, 1965](https://typeset.io/papers/46-the-dependence-of-fabric-drape-on-bending-and-shear-3ppgh8xdba)).
 
 The test passes when every sample passes the checks of the drape test, silk,
-plain cotton and denim drape in that order at least 0.05 apart, and the
-fabrics spread over at least 0.2 (here 0.32). CI runs it on every fabric.
+linen and denim drape in that order at least 0.05 apart, and the fabrics
+spread over at least 0.2 (here 0.26). CI runs it on every fabric.
+
+MuJoCo 4.2.0 replaced its cloth bending model, whose stiffness depended on the
+direction of the bend and left out Poisson's ratio
+([changelog](https://mujoco.readthedocs.io/en/stable/changelog.html)). Limp
+fabrics drape less with it than with 4.1.0 (mean of eight drapes: silk 0.60
+instead of 0.53, plain cotton 0.69 instead of 0.63), denim the same (0.83).
 
 What it does not show: the values are not calibrated, so a fabric's
 coefficient is not the one a Cusick tester would measure on it, and MuJoCo
 has no self-collision here, so folds can pass through each other. The mesh
-matters within about ±0.04: silk gives 0.52 to 0.59 and denim 0.83 to 0.89
-between 300 and 1200 vertices, which leaves the order and the spread
-unchanged.
+matters within about 0.04: from 300 to 1200 vertices, the mean of four drapes
+goes from 0.61 to 0.59 for silk, stays at 0.72 for linen and goes from 0.83
+to 0.88 for denim, which leaves their order unchanged.
 
 ### Newton layer
 

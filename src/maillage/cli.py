@@ -374,7 +374,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     f = sub.add_parser(
         "fabric-test",
-        help="MuJoCo: drape the same sample of every fabric; they must not drape alike",
+        help="MuJoCo: drape the same sample of every fabric, four times each; they must not drape alike",
     )
     f.add_argument(
         "--fabric", type=_fabrics, default=None, help="fabrics to test, comma-separated (default: all)"
@@ -383,8 +383,8 @@ def build_parser() -> argparse.ArgumentParser:
     f.add_argument(
         "--vertices", type=_positive_int, default=300, help="vertices of the sample (default: 300)"
     )
-    f.add_argument("--seconds", type=float, default=4.0, help="simulated time in s (default: 4)")
-    f.add_argument("--seed", type=int, default=1, help="random pose of the sample (default: 1)")
+    f.add_argument("--seconds", type=float, default=2.5, help="simulated time of a drape in s (default: 2.5)")
+    f.add_argument("--seed", type=int, default=1, help="random poses of the samples (default: 1)")
     f.set_defaults(func=_cmd_fabric_test)
     return ap
 

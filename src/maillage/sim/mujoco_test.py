@@ -11,8 +11,10 @@ from the OpenUSD file only (see mujoco_model.py):
 * checks: no invalid coordinate; the mass in MuJoCo is the mass in the file;
   limited stretch of the edges (99 % under 10 %, none over 60 %); at most
   0.5 % of the vertices inside the floor or the pedestal; at rest at the end
-  (fastest vertex under 0.1 m/s); no MuJoCo warning (an unstable or
-  ill-conditioned solve); the Cusick drape coefficient is measured.
+  (fastest vertex under 0.1 m/s; a piece still moving at 5 s, a fold that
+  snaps late for instance, gets up to 5 s more and must then stay under it for
+  0.5 s); no MuJoCo warning (an unstable or ill-conditioned solve); the Cusick
+  drape coefficient is measured.
 
 Not modelled here: self-collision (Blender's test has it), the stiffer hem
 (one stiffness per flex), wind.
@@ -38,6 +40,8 @@ STRETCH_P99_MAX = 1.10
 STRETCH_MAX = 1.6
 PENETRATION_MAX = 0.005
 REST_SPEED_MAX = 0.1  # m/s
+REST_EXTRA = 5.0  # s, given to a piece still moving at the end of the test
+REST_FOR = 0.5  # s, how long it must then stay under REST_SPEED_MAX
 
 
 def pedestal_radius(piece: Piece) -> float:
@@ -126,19 +130,41 @@ def run(target, out_dir=None, pieces=4, seconds=5.0, seed=1) -> dict:
             if m.body_dofnum[b]:
                 a = m.body_dofadr[b]
                 drag[a : a + m.body_dofnum[b]] = c
+    # the free vertices' degrees of freedom, piece by piece
+    free_dofs = []
+    for f in range(m.nflex):
+        bodies = m.flex_vertbodyid[m.flex_vertadr[f] : m.flex_vertadr[f] + m.flex_vertnum[f]]
+        free_dofs.append(m.body_dofadr[bodies[m.body_dofnum[bodies] > 0]][:, None] + np.arange(3))
+
+    def fastest() -> np.ndarray:
+        return np.array([np.linalg.norm(d.qvel[j], axis=1).max() if len(j) else 0.0 for j in free_dofs])
+
+    def advance(steps: int) -> None:
+        for _ in range(steps):
+            d.qfrc_applied[:] = -drag * d.qvel
+            mujoco.mj_step(m, d)
+
     steps = int(round(seconds / dt))
     t0 = time.time()
-    for _ in range(steps):
-        d.qfrc_applied[:] = -drag * d.qvel
-        mujoco.mj_step(m, d)
+    advance(steps)
+    at_rest = fastest() <= REST_SPEED_MAX
+    if not at_rest.all():
+        slow_for = np.zeros(m.nflex)
+        for _ in range(int(round(REST_EXTRA / dt))):
+            advance(1)
+            steps += 1
+            slow_for = np.where(fastest() <= REST_SPEED_MAX, slow_for + dt, 0.0)
+            if (slow_for >= REST_FOR).all() or not np.isfinite(d.qvel).all():
+                break
+        at_rest = slow_for >= REST_FOR
+    speeds = fastest()
     wall = time.time() - t0
     warnings = {int(i): int(w.number) for i, w in enumerate(d.warning) if w.number}
     xpos = d.flexvert_xpos.reshape(-1, 3)
-    # vertex speeds: the free vertices' degrees of freedom
     report = {
         "usd": str(usd),
         "engine": f"MuJoCo {mujoco.__version__}",
-        "simulated_s": steps * dt,
+        "simulated_s": round(steps * dt, 4),
         "timestep_s": dt,
         "wall_s": round(wall, 1),
         "mujoco_warnings": warnings,
@@ -147,6 +173,8 @@ def run(target, out_dir=None, pieces=4, seconds=5.0, seed=1) -> dict:
             "stretch_max": STRETCH_MAX,
             "penetration_max": PENETRATION_MAX,
             "rest_speed_max_m_s": REST_SPEED_MAX,
+            "rest_extra_s": REST_EXTRA,
+            "rest_for_s": REST_FOR,
         },
         "pieces": [],
     }
@@ -157,13 +185,6 @@ def run(target, out_dir=None, pieces=4, seconds=5.0, seed=1) -> dict:
         r0 = np.linalg.norm(start[e[:, 0]] - start[e[:, 1]], axis=1)
         r1 = np.linalg.norm(pts[e[:, 0]] - pts[e[:, 1]], axis=1)
         ratio = r1 / np.maximum(r0, 1e-9)
-        speeds = []
-        for v in range(a, a + n):
-            b = m.flex_vertbodyid[v]
-            if m.body_dofnum[b]:
-                j = m.body_dofadr[b]
-                speeds.append(float(np.linalg.norm(d.qvel[j : j + 3])))
-        speed = max(speeds) if speeds else 0.0
         tol = 0.002
         inside = pts[:, 2] < -tol
         drape = None
@@ -191,7 +212,7 @@ def run(target, out_dir=None, pieces=4, seconds=5.0, seed=1) -> dict:
             "stretch_max": round(float(ratio.max()), 4),
             "compression_p01": round(float(np.percentile(ratio, 1)), 4),
             "penetration": round(float(inside.mean()), 5),
-            "max_speed_m_s": round(speed, 4),
+            "max_speed_m_s": round(float(speeds[f]), 4),
             "drape_coefficient": None if drape is None else round(float(drape), 4),
             "lowest_point_m": round(float(pts[:, 2].min()), 4),
         }
@@ -200,7 +221,7 @@ def run(target, out_dir=None, pieces=4, seconds=5.0, seed=1) -> dict:
             "mass": bool(abs(mass - expected) <= 1e-4 * p.mass),
             "stretch": res["stretch_p99"] <= STRETCH_P99_MAX and res["stretch_max"] <= STRETCH_MAX,
             "penetration": res["penetration"] <= PENETRATION_MAX,
-            "rest": finite and speed <= REST_SPEED_MAX,
+            "rest": finite and bool(at_rest[f]),
             "solver": not warnings,
         }
         res["checks"] = checks
@@ -227,8 +248,10 @@ def summary_lines(report) -> list[str]:
 
 # ------------------------------------------------------------------ one sample per fabric
 SAMPLE_CM = 30  # a Cusick sample: a 30 cm disc on an 18 cm pedestal (PEDESTAL_FRACTION)
-ANCHORS = ("silk", "cotton_plain", "denim")  # limp, medium, stiff: must drape in that order
+# limp, medium, stiff (bending length 1.2, 2.0 and 3.1 cm): must drape in that order
+ANCHORS = ("silk", "linen", "denim")
 ANCHOR_GAP = 0.05  # at least this much drape coefficient between two anchors
+PLACEMENTS = 4  # drapes averaged per fabric: one drape's folds alone move its coefficient by up to 0.1
 SPREAD_MIN = 0.2  # between the fabric that drapes most and the one that drapes least
 G = 9.81
 
@@ -239,13 +262,17 @@ def bending_length(fabric: dict) -> float:
     return (fabric["bending_rigidity"] / (fabric["areal_density"] * G)) ** (1 / 3)
 
 
-def fabric_drape(fabrics=None, out_dir="output/fabric_test", vertices=300, seconds=4.0, seed=1) -> dict:
+def fabric_drape(
+    fabrics=None, out_dir="output/fabric_test", vertices=300, seconds=2.5, seed=1, placements=PLACEMENTS
+) -> dict:
     """Drape the same sample of each fabric and compare them: fabrics must not drape alike.
 
-    One disc of SAMPLE_CM per fabric, no variation, each in its own simulation (the time step
-    follows the fabric). Checks: every drape passes the checks of ``run``; the anchors drape in
-    order, limp to stiff, ANCHOR_GAP apart; the drape coefficients spread over SPREAD_MIN (the
-    last two only when the fabrics tested include them)."""
+    One disc of SAMPLE_CM per fabric, no size or cut variation, draped ``placements`` times, each
+    time meshed and turned differently and in its own simulation (the time step follows the
+    fabric). A drape falls into folds that a small change of the start moves, so a fabric's drape
+    coefficient is the mean of its drapes. Checks: every drape passes the checks of ``run``; the
+    anchors drape in order, limp to stiff, ANCHOR_GAP apart; the drape coefficients spread over
+    SPREAD_MIN (the last two only when the fabrics tested include them)."""
     from ..fabrics import FABRICS
     from ..generator import Variations, generate_scene, write_outputs
 
@@ -257,12 +284,14 @@ def fabric_drape(fabrics=None, out_dir="output/fabric_test", vertices=300, secon
     still = Variations(size=False, cut=False, corners=False, fabric=False, color=False)
     rows = []
     for name in names:
-        scene = generate_scene(
-            "tea_towel", 1, seed, still, vertices=vertices, fabric=name, formats=f"round:{SAMPLE_CM}"
-        )
-        folder = write_outputs(scene, out / name)
-        report = run(folder, pieces=1, seconds=seconds, seed=seed)
-        piece = report["pieces"][0]
+        reports = []
+        for k in range(placements):
+            scene = generate_scene(
+                "tea_towel", 1, seed + k, still, vertices=vertices, fabric=name, formats=f"round:{SAMPLE_CM}"
+            )
+            folder = write_outputs(scene, out / name / str(k + 1))
+            reports.append(run(folder, pieces=1, seconds=seconds, seed=seed + k))
+        drapes = [r["pieces"][0] for r in reports]
         rows.append(
             {
                 "fabric": name,
@@ -270,11 +299,12 @@ def fabric_drape(fabrics=None, out_dir="output/fabric_test", vertices=300, secon
                 "bending_rigidity_nm": FABRICS[name]["bending_rigidity"],
                 "tensile_stiffness_n_m": FABRICS[name]["tensile_stiffness"],
                 "bending_length_cm": round(bending_length(FABRICS[name]) * 100, 2),
-                "drape_coefficient": piece["drape_coefficient"],
-                "timestep_s": report["timestep_s"],
-                "wall_s": report["wall_s"],
-                "passed": piece["passed"],
-                "failed": [k for k, v in piece["checks"].items() if not v],
+                "drape_coefficient": round(float(np.mean([p["drape_coefficient"] for p in drapes])), 4),
+                "drape_coefficients": [p["drape_coefficient"] for p in drapes],
+                "timestep_s": reports[0]["timestep_s"],
+                "wall_s": round(sum(r["wall_s"] for r in reports), 1),
+                "passed": all(p["passed"] for p in drapes),
+                "failed": sorted({k for p in drapes for k, v in p["checks"].items() if not v}),
             }
         )
     drape = {r["fabric"]: r["drape_coefficient"] for r in rows}
@@ -285,10 +315,11 @@ def fabric_drape(fabrics=None, out_dir="output/fabric_test", vertices=300, secon
     if len(rows) == len(FABRICS):
         checks["spread"] = max(drape.values()) - min(drape.values()) >= SPREAD_MIN
     report = {
-        "engine": rows and report["engine"],
+        "engine": rows and reports[0]["engine"],
         "sample": f"disc of {SAMPLE_CM} cm on a pedestal of {SAMPLE_CM * PEDESTAL_FRACTION:g} cm",
         "vertices": vertices,
         "simulated_s": seconds,
+        "placements": placements,
         "criteria": {"anchors": list(ANCHORS), "anchor_gap_min": ANCHOR_GAP, "spread_min": SPREAD_MIN},
         "fabrics": rows,
         "checks": checks,
@@ -304,7 +335,8 @@ def fabric_lines(report) -> list[str]:
     lines = []
     for r in sorted(report["fabrics"], key=lambda r: r["drape_coefficient"]):
         lines.append(
-            f"{'PASS' if r['passed'] else 'FAIL'}  {r['fabric']:<15} drape {r['drape_coefficient']:.2f}  "
+            f"{'PASS' if r['passed'] else 'FAIL'}  {r['fabric']:<15} drape {r['drape_coefficient']:.2f} "
+            f"({min(r['drape_coefficients']):.2f} to {max(r['drape_coefficients']):.2f})  "
             f"bending length {r['bending_length_cm']:.2f} cm  tensile {r['tensile_stiffness_n_m']:g} N/m"
             + (f"  failed: {', '.join(r['failed'])}" if r["failed"] else "")
         )

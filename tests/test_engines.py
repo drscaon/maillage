@@ -76,14 +76,30 @@ def test_mujoco_drape(towels):
 
 
 @pytest.mark.slow
+@pytest.mark.skipif(not HAS_MUJOCO, reason="MuJoCo not installed")
+def test_a_piece_still_moving_at_the_end_gets_time_to_rest(tmp_path, monkeypatch):
+    """A fold can snap just as the test ends: the piece passes if it then comes to rest."""
+    from maillage.sim import mujoco_test
+
+    folder = write_outputs(generate_scene("washcloth", count=1, vertices=150), tmp_path)
+    report = mujoco_test.run(folder, pieces=1, seconds=0.2)  # still falling
+    piece = report["pieces"][0]
+    assert piece["checks"]["rest"] and piece["max_speed_m_s"] <= mujoco_test.REST_SPEED_MAX
+    assert 0.2 + mujoco_test.REST_FOR <= report["simulated_s"] < 0.2 + mujoco_test.REST_EXTRA
+    monkeypatch.setattr(mujoco_test, "REST_EXTRA", 0.1)
+    report = mujoco_test.run(folder, pieces=1, seconds=0.2)
+    assert not report["pieces"][0]["checks"]["rest"] and not report["passed"]
+
+
+@pytest.mark.slow
 def test_fabrics_do_not_drape_alike(tmp_path):
     pytest.importorskip("mujoco")
     from maillage.sim.mujoco_test import ANCHOR_GAP, ANCHORS, bending_length, fabric_drape, fabric_lines
 
-    report = fabric_drape(ANCHORS, tmp_path, vertices=200, seconds=3.0)
+    report = fabric_drape(ANCHORS, tmp_path, vertices=200, seconds=2.0)
     assert report["passed"], fabric_lines(report)
     drape = [r["drape_coefficient"] for r in report["fabrics"]]
-    assert drape[0] + ANCHOR_GAP <= drape[1] <= drape[2] - ANCHOR_GAP  # silk, plain cotton, denim
+    assert drape[0] + ANCHOR_GAP <= drape[1] <= drape[2] - ANCHOR_GAP  # silk, linen, denim
     lengths = [bending_length(FABRICS[name]) for name in ANCHORS]
     assert lengths == sorted(lengths) and 0.01 < lengths[0] < lengths[2] < 0.04
     assert "spread" not in report["checks"]  # only when every fabric is tested
