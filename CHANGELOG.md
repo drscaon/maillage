@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0b2] - 2026-12-25 (beta)
+
 ### Fixed
 
 - The drape checks pass with MuJoCo 4.2.0, whose new cloth bending model exposed two weak spots in them. `maillage fabric-test` compared one drape per fabric, though its folds alone move a drape coefficient by up to 0.1: it now averages four, and compares silk, linen and denim (plain cotton was too close to silk). `maillage sim-test` judged rest at a single instant, and a fold of the bed sheet snaps at 5 s: a piece still moving at the end gets up to 5 s more, and must then stay slow for 0.5 s. The generated files do not change.
