@@ -7,7 +7,7 @@ Stage layout (Z up, metres, kilograms):
         /Looks/surface           its UsdPreviewSurface material with the pattern texture: inside
                                  the asset, so a piece referenced alone keeps it (contract, section 4)
       /PhysicsScene              gravity 9.81 m/s² along -Z (ground.py, shared by Primvaria)
-      /Ground                    the shared ground: a 2 cm box, its top at z = 0
+      /Ground                    the shared ground: a box, its top at z = 0
       /GroundMaterial            its physics material
 
 Each cloth mesh carries:
