@@ -192,6 +192,16 @@ The main file is engine-neutral; engine-specific exports are read back from
 it, so every engine sees the same piece. Stiffness values, exports and test
 results: [Engines and drape tests](https://github.com/drscaon/maillage/blob/main/docs/physics.md).
 
+## Versions
+
+From 1.0 on, the same version, preset, seed and options give the same drawn and
+measured values on Linux, macOS and Windows and on every supported Python. A
+release that changes them for an existing preset and seed raises the major
+version, so `pip install "maillage>=1,<2"` keeps an evaluation comparable. The
+version is written in every file (`primvaria:version`) and in the pack's
+`manifest.json`. What is promised and what is not:
+[Stability](https://github.com/drscaon/primvaria/blob/main/docs/stability.md).
+
 ## Limits
 
 The short version; the full list is in [Limits and roadmap](https://github.com/drscaon/maillage/blob/main/docs/limits.md).

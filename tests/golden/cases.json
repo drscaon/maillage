@@ -53,5 +53,22 @@
     "7"
    ]
   }
- ]
+ ],
+ "every": {
+  "args": ["generate", "--preset", "{name}", "--count", "2", "--seed", "7"],
+  "names": [
+   "bandana",
+   "bath_towel",
+   "bed_sheet",
+   "flag",
+   "hand_towel",
+   "microfiber_cloth",
+   "napkin",
+   "scarf",
+   "silk_scarf",
+   "tablecloth",
+   "tea_towel",
+   "washcloth"
+  ]
+ }
 }

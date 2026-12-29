@@ -85,7 +85,7 @@ python -m maillage.conformance output/tea_towel
 Maillage is part of [Primvaria](https://primvaria.com) and follows its
 [mission](https://github.com/drscaon/primvaria/blob/main/MISSION.md) and its
 [OpenUSD contract](https://github.com/drscaon/primvaria/blob/main/docs/contract.md),
-version 0, which the four generators share. Every piece is an asset any tool can find without knowing Maillage: a model of kind
+version 1, which the four generators share. Every piece is an asset any tool can find without knowing Maillage: a model of kind
 `component` with `assetInfo` (name, identifier, version) and the attributes
 `primvaria:contract`, `primvaria:generator`, `primvaria:version`,
 `primvaria:preset` and `primvaria:seed`; `/World` is an `assembly` and `/World/Cloths` a group. The command above checks
