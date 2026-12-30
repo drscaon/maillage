@@ -62,6 +62,7 @@ attributes with the OpenUSD bindings shipped with Blender.
 ## OpenUSD compliance
 
 ```bash
+maillage generate --preset tea_towel
 python -m maillage.validate output/tea_towel
 ```
 

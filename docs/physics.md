@@ -135,7 +135,8 @@ fabrics bend far more easily than a solid plate of the same thickness.
 
 ```bash
 pip install "maillage[sim]"
-maillage sim-test output/tea_towel --pieces 4
+maillage generate --preset tea_towel
+maillage sim-test output/tea_towel --pieces 1   # one towel, about 2 minutes on one CPU
 ```
 
 The same scenario and checks as the [Blender drape test](#blender-drape-test),
@@ -160,7 +161,7 @@ MuJoCo: self-collision, the stiffer hem (one stiffness per flex), wind.
 
 ```bash
 maillage fabric-test                           # every fabric, about 6 minutes on one CPU
-maillage fabric-test --fabric silk,linen,denim
+maillage fabric-test --fabric silk,linen,denim     # about 2 minutes
 ```
 
 Do the fabrics drape differently, as real ones do? This drapes the same
