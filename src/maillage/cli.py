@@ -80,6 +80,13 @@ def _aspects(names):
     return parse
 
 
+def _generated(text: str) -> str:
+    """The type of a generated folder or file named on the command line: it must exist."""
+    if not Path(text).exists():
+        raise argparse.ArgumentTypeError(f"{text} does not exist: 'maillage generate' writes it")
+    return text
+
+
 def _positive_int(text: str) -> int:
     value = int(text)
     if value < 1:
@@ -331,12 +338,14 @@ def build_parser() -> argparse.ArgumentParser:
     g.set_defaults(func=_cmd_generate)
 
     p = sub.add_parser("preview", help="flat preview sheet of generated pieces (needs matplotlib)")
-    p.add_argument("folders", nargs="+")
+    p.add_argument("folders", nargs="+", type=_generated, help="generated folders (output/<preset>)")
     p.add_argument("--no-wireframe", action="store_true", help="hide the mesh edges")
     p.set_defaults(func=_cmd_preview)
 
     d = sub.add_parser("drop-test", help="simulate pieces in Blender and check the result")
-    d.add_argument("target", help="a generated folder (output/<preset>) or a maillage_*.usdc file")
+    d.add_argument(
+        "target", type=_generated, help="a generated folder (output/<preset>) or a maillage_*.usdc file"
+    )
     d.add_argument("--out", default=None, help="output folder (default: <folder>/drop_test)")
     d.add_argument("--pieces", type=_positive_int, default=4, help="pieces tested (default: 4)")
     d.add_argument("--frames", type=_positive_int, default=120, help="frames at 24 fps (default: 120)")
@@ -365,7 +374,12 @@ def build_parser() -> argparse.ArgumentParser:
     ).set_defaults(func=_cmd_blender_script)
 
     s = sub.add_parser("sim-test", help="drape test in MuJoCo, read back from the OpenUSD file (needs [sim])")
-    s.add_argument("targets", nargs="+", help="generated folders (output/<preset>) or maillage_*.usdc files")
+    s.add_argument(
+        "targets",
+        nargs="+",
+        type=_generated,
+        help="generated folders (output/<preset>) or maillage_*.usdc files",
+    )
     s.add_argument("--out", default=None, help="report folder (default: <folder>/sim_test)")
     s.add_argument("--pieces", type=_positive_int, default=4, help="pieces tested (default: 4)")
     s.add_argument("--seconds", type=float, default=5.0, help="simulated time in s (default: 5)")
