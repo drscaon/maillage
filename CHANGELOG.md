@@ -6,6 +6,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- A folder that does not exist is named, with the command that writes it, where `drop-test` and `sim-test` showed an error of Python or OpenUSD.
+
+### Documentation
+
+- The examples of the pages run as they are, in the order of the page, from an empty folder: the README's `drop-test output/flag` had no flag, and docs/openusd.md and docs/physics.md no towel. CI runs them on every commit.
+- The README and docs/physics.md say how long the long tests take, and the README's GIF takes three minutes instead of nine.
+
 ## [0.8.0b2] - 2026-12-25 (beta)
 
 ### Fixed

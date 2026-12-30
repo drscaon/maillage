@@ -104,7 +104,8 @@ maillage generate --preset napkin --fabric silk --no-vary cut,color
 maillage generate --preset tablecloth --format "140x180@2,round:150,oval:140x220"
 maillage preview output/tea_towel                        # flat sheet (matplotlib)
 maillage drop-test output/tea_towel --pieces 4 --render  # Blender drape test
-maillage drop-test output/tea_towel --gif                # + animated GIF (Pillow)
+maillage drop-test output/tea_towel --gif --gif-step 6 --samples 8  # + a GIF (Pillow), about 3 minutes
+maillage generate --preset flag --count 2
 maillage drop-test output/flag --wind 4 --render         # flags hang from a pole
 ```
 
