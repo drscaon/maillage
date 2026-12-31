@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0b3] - 2026-12-31 (beta)
+
 ### Fixed
 
 - A folder that does not exist is named, with the command that writes it, where `drop-test` and `sim-test` showed an error of Python or OpenUSD.
