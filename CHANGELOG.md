@@ -6,7 +6,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [1.0.0] - 2027-01-06
+## [1.0.0] - 2027-01-08
 
 First stable version. From here on, the same version, preset, seed and options give the same drawn and measured values, and a release that changes them for an existing preset and seed raises the major version ([what 1.0 promises](https://github.com/drscaon/primvaria/blob/main/docs/stability.md)). Apart from the contract version they state and a thicker ground, the files are those of 0.8.0b2.
 
@@ -18,11 +18,20 @@ First stable version. From here on, the same version, preset, seed and options g
 ### Fixed
 
 - The extra `render` requires Pillow 9.2 or later, the first with packages for Python 3.11. It accepted 9.0, which has none.
-- A folder that does not exist is named, with the command that writes it, where `drop-test` and `sim-test` showed an error of Python or OpenUSD.
 
 ### Documentation
 
 - README: what a version promises, and how to keep an evaluation comparable.
+- New logo, shared by the five projects of Primvaria: a graduated ring that holds what the project makes, in 3D in the README and flat for small sizes (`docs/images/`).
+
+## [0.8.0b3] - 2026-12-31 (beta)
+
+### Fixed
+
+- A folder that does not exist is named, with the command that writes it, where `drop-test` and `sim-test` showed an error of Python or OpenUSD.
+
+### Documentation
+
 - The examples of the pages run as they are, in the order of the page, from an empty folder: the README's `drop-test output/flag` had no flag, and docs/openusd.md and docs/physics.md no towel. CI runs them on every commit.
 - The README and docs/physics.md say how long the long tests take, and the README's GIF takes three minutes instead of nine.
 
