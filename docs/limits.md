@@ -9,6 +9,9 @@ Part of the [Maillage](../README.md) documentation.
 - **OmniPhysics not simulated.** The OmniPhysics layer is checked for
   structure and by the OpenUSD validators, but has not been run in Isaac Sim
   (no NVIDIA GPU here); flags are not attached by their hoist corners there.
+- **Not run in Isaac Lab, nor in PhysX.** Isaac Lab simulates cloth with
+  Newton, and these files have not been tried in it. PhysX runs cloth on a
+  GPU only.
 - **Drape not measured in Newton.** Newton reads every preset (mass as the
   pack, at rest after a drop), but its VBD cloth solver gives a napkin's
   Cusick drape coefficient anywhere from 0.27 to 0.63 with the iteration

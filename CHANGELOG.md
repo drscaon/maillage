@@ -9,6 +9,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 ### Documentation
 
 - New logo, shared by the five projects of Primvaria: a graduated ring that holds what the project makes, in 3D in the README and flat for small sizes (`docs/images/`).
+- docs/limits.md says that the cloth has not been run in Isaac Lab, nor in PhysX. The package's description on PyPI names both engines of the drape test, MuJoCo and Blender.
 
 ## [0.8.0b3] - 2026-12-31 (beta)
 
