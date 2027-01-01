@@ -36,7 +36,7 @@ render = ["matplotlib>=3.7", "pillow>=9"]
 blender = ["bpy>=5.1; python_version == '3.13'"]
 # MuJoCo drape test (maillage sim-test)
 sim = ["mujoco>=4.0"]
-dev = ["pytest>=7", "ruff>=0.5", "matplotlib>=3.7", "pillow>=9", "mujoco>=4.0"]
+dev = ["pytest>=9.2.0", "ruff>=0.5", "matplotlib>=3.7", "pillow>=9", "mujoco>=4.0"]
 
 [project.urls]
 Homepage = "https://github.com/drscaon/maillage"
