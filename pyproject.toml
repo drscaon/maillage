@@ -26,7 +26,7 @@ classifiers = [
 dependencies = [
     "numpy>=1.24",
     "scipy>=1.10",
-    "usd-core>=26.5",  # the OpenUSD validators load from 26.5 on (see README)
+    "usd-core>=26.11",  # the OpenUSD validators load from 26.5 on (see README)
     "primvaria-contract>=0.6.0b1",  # the contract code shared by the four generators
 ]
 
