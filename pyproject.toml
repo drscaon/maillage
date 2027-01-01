@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "maillage"
 version = "1.0.0"
-description = "Realistic textile assets generator for Physical AI: procedural cloth pieces (towels, napkins, sheets, flags) with real sizes, fabrics and patterns, exported to OpenUSD and validated by a cloth drop test in Blender."
+description = "Realistic textile assets generator for Physical AI: procedural cloth pieces (towels, napkins, sheets, flags) with real sizes, fabrics and patterns, exported to OpenUSD and checked by a drape test in MuJoCo and Blender."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
